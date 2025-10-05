@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+// dichiaro il tipo di document
+
+<html>
+// dichiaro l'apertura del file html deve essere compreso qui all interno
+
+<head>
+// dichiaro l'apertura dell header per il browser con il titolo
+    <title>Patch SQL Injection - Lab</title>    
+</head>
+
+<body>
+// dichiaro il contentuto della pagina
+
+    <h2>Login Sistema</h2>
+    // h2 crea un intestazione piu piccola
+
+    <div>
+    // apre un contenitore per gli elementi label e input sottostanti
+        <label>Username:</label>
+        <input type="text" id="username">       
+    </div>
+
+    <br>
+    <button onclick="mostraDifferenza()">Vedi la Differenza</button>
+    // Creo un bottone interattivo che richiama la funzione mostraDifferenza scritta sotto
+
+    <div id="risultato"></div>
+    // creo un contenitore a nome id con il risultato
+
+    <script>
+        function mostraDifferenza(){
+            let user = document.getElementById("username").value || "admin' OR '1'= '1";
+
+            // Legge ID username riga 21 , se è vuoto o non presente mette admin || è un fallback
+
+            // MODO 1 Vulnerabile
+            let sqlVulnerabile = "SELECT * FROM users WHERE username ='" + user + "'";
+            // suscettibile a attacchi con -- dove vine commentata la pw e l'accesso viene effettuato automaticamente
+
+            // MODO 2 Sicuro
+            let sqlSicuro = "SELECT * FROM users WHERE username = ?";
+            let parametri = [user]; 
+            // ? mette il valore dentro ma come dato non codice, usandolo come parametro
+
+            document.getElementById("risultato").innerHTML =
+                "<h3>CONFRONTO:</h3>"+
+                // prendo l'elemento creato prima div id risultato , e ci scrivo sopra
+                "<div style='background: #ffcccc; padding: 10px; margin: 10px;'>" +
+                "<h4>❌ VULNERABILE (concatenazione):</h4>" + 
+                "<p><strong>Query:</strong> <code>" + sqlVulnerabile + "</code></p>" + 
+                "<p><strong>Problema:</strong> L'input diventa CODICE SQL</p>" + 
+                "<p><strong>Risultato:</strong> La query cerca: <code>admin' OR '1'='1</code> come CONDIZIONE</p>" +
+                "</div>" +
+                // impaginazioni e punti che esplicitano il problema e la vulnerabilità
+
+                "<div style='background: #ccffcc; padding: 10px; margin: 10px;'>" +
+                "<h4>✅ SICURO (prepared statement):</h4>" +
+                "<p><strong>Query:</strong> <code>" + sqlSicuro + "</code></p>" +
+                "<p><strong>Parametri:</strong> <code>" + JSON.stringify(parametri) +
+                "</code></p>" + 
+                "<p><strong>Vantaggio:</strong> L'input rimane un DATO</p>" +
+                "<p><strong>Risultato:</strong> Il database cerca username = <code>'admin' OR 1'='1'</code> come TESTO</p>" +
+                "</div>" +
+
+                "<p><strong>Nota:</strong> I prepared statement funzionano solo nel backend. Questo è solo un esempio dimostrativo.</p>";
+            }
+
+
+
+
+
+
+   
+    
+
+        
+
+
+    </script>
+</body>
+
+</html>
